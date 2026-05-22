@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matriz de Selección - iDevices eXeLearning</title>
+    <style>
+        /* Reset y estilos base para asegurar el formato Dashboard sin scroll general */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #eef2f5; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding: 20px; color: #333; }
+        
+        /* Encabezado */
+        .header { background-color: #005a9c; color: white; padding: 15px 25px; border-radius: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 8px rgba(0,0,0,0.1); flex-shrink: 0; }
+        .header h1 { font-size: 1.6rem; margin: 0; letter-spacing: 0.5px; }
+        .header p { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
+        .header-icon { font-size: 2rem; }
+        
+        /* Contenedor Principal Layout Dashboard */
+        .dashboard-container { display: flex; flex: 1; gap: 20px; overflow: hidden; }
+        
+        /* Panel de Filtros Lateral */
+        .filters-panel { width: 280px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+        .filter-group h3 { font-size: 0.95rem; color: #444; margin-bottom: 10px; border-bottom: 2px solid #eef2f5; padding-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .filter-btn { display: block; width: 100%; padding: 10px 12px; margin-bottom: 8px; background: #f4f6f8; border: 1px solid #e1e5eb; border-radius: 6px; cursor: pointer; text-align: left; font-size: 0.9rem; color: #333; transition: all 0.2s ease; }
+        .filter-btn:hover { background: #e1eaf4; border-color: #005a9c; }
+        .filter-btn.active { background: #005a9c; color: white; border-color: #005a9c; font-weight: bold; }
+        
+        select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #e1e5eb; font-size: 0.9rem; background: #f4f6f8; cursor: pointer; outline: none; }
+        select:focus { border-color: #005a9c; }
+        
+        .btn-clear { background: #e74c3c; color: white; border: none; text-align: center; font-weight: bold; margin-top: auto; }
+        .btn-clear:hover { background: #c0392b; color: white; }
+
+        /* Área de Tabla de Resultados */
+        .table-container { flex: 1; background: white; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); display: flex; flex-direction: column; overflow: hidden; }
+        .table-wrapper { flex: 1; overflow-y: auto; padding: 0; }
+        
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        thead { background-color: #f8fafc; position: sticky; top: 0; z-index: 10; border-bottom: 2px solid #e1e5eb; }
+        th { padding: 15px 20px; font-weight: 600; color: #5a6a7e; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 15px 20px; border-bottom: 1px solid #edf2f7; font-size: 0.95rem; vertical-align: middle; }
+        tbody tr:hover { background-color: #f1f5f9; transition: background 0.2s; }
+        
+        /* Etiquetas visuales (Badges) */
+        .badge { padding: 5px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; color: white; display: inline-block; text-align: center; }
+        .bg-fund { background-color: #3498db; }  /* Azul */
+        .bg-abp { background-color: #e67e22; }   /* Naranja */
+        .bg-eval { background-color: #9b59b6; }  /* Púrpura */
+        .bg-gami { background-color: #2ecc71; }  /* Verde */
+        
+        /* Botón de Acción */
+        .btn-link { display: inline-block; padding: 8px 16px; background-color: #005a9c; color: white; text-decoration: none; border-radius: 6px; font-size: 0.85rem; font-weight: bold; transition: background 0.2s, transform 0.1s; text-align: center; }
+        .btn-link:hover { background-color: #004070; transform: translateY(-1px); }
+        .btn-link:active { transform: translateY(0); }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <h1>MATRIZ DE SELECCIÓN RÁPIDA DE IDEVICES</h1>
+            <p>Herramienta de Decisión para Diseñadores Instruccionales</p>
+        </div>
+        <div class="header-icon">📊</div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Panel de Filtros -->
+        <div class="filters-panel">
+            <div class="filter-group">
+                <h3>1. Objetivo Pedagógico</h3>
+                <button class="filter-btn" onclick="filterData('objetivo', 'Reflexionar', this)">Reflexionar</button>
+                <button class="filter-btn" onclick="filterData('objetivo', 'Memorizar', this)">Memorizar</button>
+                <button class="filter-btn" onclick="filterData('objetivo', 'Evaluar', this)">Evaluar Conocimiento</button>
+                <button class="filter-btn" onclick="filterData('objetivo', 'Gamificar', this)">Gamificar</button>
+            </div>
+
+            <div class="filter-group">
+                <h3>2. Taxonomía de Bloom</h3>
+                <select id="bloomFilter" onchange="filterData('bloom', this.value, this)">
+                    <option value="Todos">Todos los niveles</option>
+                    <option value="Recordar">Recordar</option>
+                    <option value="Comprender">Comprender</option>
+                    <option value="Aplicar">Aplicar</option>
+                    <option value="Analizar">Analizar</option>
+                    <option value="Evaluar">Evaluar</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <h3>3. Categoría Formativa</h3>
+                <button class="filter-btn" onclick="filterData('categoria', 'Fundamentación', this)">Fundamentación</button>
+                <button class="filter-btn" onclick="filterData('categoria', 'Análisis/ABP', this)">Análisis/ABP</button>
+                <button class="filter-btn" onclick="filterData('categoria', 'Evaluación', this)">Evaluación</button>
+                <button class="filter-btn" onclick="filterData('categoria', 'Gamificación', this)">Gamificación</button>
+            </div>
+
+            <button class="filter-btn btn-clear" onclick="resetFilters()">Restablecer Filtros</button>
+        </div>
+
+        <!-- Tabla de Resultados Interactiva -->
+        <div class="table-container">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IDEVICE</th>
+                            <th>CATEGORÍA FORMATIVA</th>
+                            <th>OBJETIVO PEDAGÓGICO</th>
+                            <th>BLOOM DIGITAL</th>
+                            <th>COMPLEJIDAD</th>
+                            <th>ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Los datos se inyectarán aquí vía JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos de los iDevices conectada a las rutas de tu repositorio Netlify.
+        // Nota: Los enlaces apuntan a la URL base. Puedes editar los archivos .html finales según el nombre exacto que les asignó eXeLearning al exportar.
+        const baseUrl = "https://repositoriosderecursosparaovav4bis.netlify.app/";
+        
+        const idevicesData = [
+            { nombre: "Texto", categoria: "Fundamentación", claseCat: "bg-fund", objetivo: "Comprender / Leer", bloom: "Comprender", complejidad: "Baja", url: baseUrl + "texto.html" },
+            { nombre: "Objetivos", categoria: "Fundamentación", claseCat: "bg-fund", objetivo: "Enfocar / Reflexionar", bloom: "Analizar", complejidad: "Baja", url: baseUrl + "objetivos.html" },
+            { nombre: "Contenido DUA", categoria: "Fundamentación", claseCat: "bg-fund", objetivo: "Inclusión", bloom: "Comprender", complejidad: "Media", url: baseUrl + "contenido_dua.html" },
+            { nombre: "Reflexión", categoria: "Análisis/ABP", claseCat: "bg-abp", objetivo: "Reflexionar", bloom: "Analizar", complejidad: "Baja", url: baseUrl + "reflexin.html" },
+            { nombre: "Caso Práctico", categoria: "Análisis/ABP", claseCat: "bg-abp", objetivo: "Analizar situaciones", bloom: "Evaluar", complejidad: "Alta", url: baseUrl + "caso_prctico.html" },
+            { nombre: "Elección Múltiple", categoria: "Evaluación", claseCat: "bg-eval", objetivo: "Evaluar", bloom: "Recordar", complejidad: "Baja", url: baseUrl + "pregunta_de_eleccin_mltiple.html" },
+            { nombre: "Verdadero/Falso", categoria: "Evaluación", claseCat: "bg-eval", objetivo: "Evaluar", bloom: "Comprender", complejidad: "Baja", url: baseUrl + "pregunta_verdaderofalso.html" },
+            { nombre: "Cuestionario SCORM", categoria: "Evaluación", claseCat: "bg-eval", objetivo: "Evaluar", bloom: "Evaluar", complejidad: "Media", url: baseUrl + "cuestionario_scorm.html" },
+            { nombre: "Juego Rosco", categoria: "Gamificación", claseCat: "bg-gami", objetivo: "Gamificar", bloom: "Recordar", complejidad: "Media", url: baseUrl + "rosco.html" },
+            { nombre: "Juego Candado", categoria: "Gamificación", claseCat: "bg-gami", objetivo: "Gamificar", bloom: "Aplicar", complejidad: "Alta", url: baseUrl + "candado.html" },
+            { nombre: "Adivina", categoria: "Gamificación", claseCat: "bg-gami", objetivo: "Memorizar", bloom: "Recordar", complejidad: "Media", url: baseUrl + "adivina.html" },
+            { nombre: "QuExt", categoria: "Gamificación", claseCat: "bg-gami", objetivo: "Evaluar / Jugar", bloom: "Recordar", complejidad: "Media", url: baseUrl + "quext.html" }
+        ];
+
+        const tableBody = document.getElementById('tableBody');
+
+        // Función encargada de pintar la tabla
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            if(data.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 30px; color:#666;">No se encontraron iDevices para este filtro.</td></tr>';
+                return;
+            }
+
+            data.forEach(item => {
+                const row = `<tr>
+                    <td><strong>iDevice ${item.nombre}</strong></td>
+                    <td><span class="badge ${item.claseCat}">${item.categoria}</span></td>
+                    <td>${item.objetivo}</td>
+                    <td>${item.bloom}</td>
+                    <td>${item.complejidad}</td>
+                    <td><a href="${item.url}" target="_blank" class="btn-link">Ver en Repositorio</a></td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        // Función para filtrar los datos y manejar los estilos visuales de los botones
+        function filterData(type, value, buttonElement = null) {
+            // Limpiar estados activos de los botones
+            if (buttonElement && buttonElement.tagName === 'BUTTON') {
+                const allButtons = document.querySelectorAll('.filter-btn:not(.btn-clear)');
+                allButtons.forEach(btn => btn.classList.remove('active'));
+                buttonElement.classList.add('active');
+            }
+
+            let filteredData = idevicesData;
+            
+            if (value !== 'Todos') {
+                if (type === 'objetivo') {
+                    filteredData = idevicesData.filter(item => item.objetivo.includes(value));
+                } else if (type === 'bloom') {
+                    filteredData = idevicesData.filter(item => item.bloom === value);
+                } else if (type === 'categoria') {
+                    filteredData = idevicesData.filter(item => item.categoria === value);
+                }
+            }
+            
+            renderTable(filteredData);
+        }
+
+        // Limpiar todos los filtros y restaurar vista original
+        function resetFilters() {
+            document.getElementById('bloomFilter').value = 'Todos';
+            const allButtons = document.querySelectorAll('.filter-btn');
+            allButtons.forEach(btn => btn.classList.remove('active'));
+            renderTable(idevicesData);
+        }
+
+        // Renderizado inicial al cargar la página
+        renderTable(idevicesData);
+    </script>
+</body>
+</html>
